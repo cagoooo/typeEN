@@ -94,6 +94,12 @@ class AudioEngine {
         }
     }
 
+    // 分頁隱藏時靜音背景音樂、回來時恢復
+    setMuted(muted) {
+        if (this.currentBgm) this.currentBgm.mute(muted);
+        if (this.bossBgm) this.bossBgm.mute(muted);
+    }
+
     setVolume(vol) {
         if (this.currentBgm) {
             this.currentBgm.volume(vol);

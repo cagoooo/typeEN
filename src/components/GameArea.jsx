@@ -60,6 +60,10 @@ const GameArea = ({ onGameEnd }) => {
     levelConfigRef.current = levelConfig;
 
     const [shake, setShake] = useState(false);
+    const [imeHint, setImeHint] = useState(false);
+    const imeHintTimerRef = useRef(null);
+    // Canvas 邏輯尺寸（CSS 像素）與裝置像素比；backing store = 邏輯尺寸 * dpr
+    const sizeRef = useRef({ w: window.innerWidth, h: window.innerHeight, dpr: 1 });
 
     // Canvas State
     const engineState = useRef({
@@ -158,7 +162,7 @@ const GameArea = ({ onGameEnd }) => {
     const processHit = useCallback((targetIdx) => {
         const hitLetter = engineState.current.letters[targetIdx];
 
-        const canvasWidth = canvasRef.current ? canvasRef.current.width : window.innerWidth;
+        const canvasWidth = sizeRef.current.w;
         const realX = (hitLetter.xPercent / 100) * canvasWidth;
         const realY = hitLetter.yPos;
 
@@ -313,6 +317,17 @@ const GameArea = ({ onGameEnd }) => {
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (engineState.current.isOver || e.repeat) return;
+            // 中文輸入法開啟時 e.key 會是 "Process"：提示切換英文輸入法（顯示期間不重複觸發）
+            if (e.key === 'Process' || e.isComposing) {
+                if (!imeHintTimerRef.current) {
+                    setImeHint(true);
+                    imeHintTimerRef.current = setTimeout(() => {
+                        imeHintTimerRef.current = null;
+                        setImeHint(false);
+                    }, 4000);
+                }
+                return;
+            }
             const key = e.key.toUpperCase();
             if (!ALPHABET.includes(key)) return;
 
@@ -330,6 +345,8 @@ const GameArea = ({ onGameEnd }) => {
             if (targetIdx !== -1) {
                 processHit(targetIdx);
             } else {
+                const canvasWidth = sizeRef.current.w;
+                const canvasHeight = sizeRef.current.h;
                 if (isShieldActive) {
                     useGameStore.setState({ isShieldActive: false });
                     engineState.current.floatingTexts.push({
@@ -347,10 +364,10 @@ const GameArea = ({ onGameEnd }) => {
                 resetCombo();
                 triggerShake();
 
+                if (navigator.vibrate) navigator.vibrate(30);
+
                 // Anti-spam penalty
                 let newHealth = useGameStore.getState().deductHealth(1);
-                const canvasWidth = canvasRef.current ? canvasRef.current.width : window.innerWidth;
-                const canvasHeight = canvasRef.current ? canvasRef.current.height : window.innerHeight;
                 engineState.current.floatingTexts.push({
                     x: canvasWidth / 2 + (Math.random() * 100 - 50),
                     y: canvasHeight / 2 + (Math.random() * 100 - 50),
@@ -381,6 +398,14 @@ const GameArea = ({ onGameEnd }) => {
         window.addEventListener('keydown', handleKeys);
         return () => window.removeEventListener('keydown', handleKeys);
     }, [processHit]);
+
+    // 卸載時清掉輸入法提示計時器
+    useEffect(() => () => {
+        if (imeHintTimerRef.current) {
+            clearTimeout(imeHintTimerRef.current);
+            imeHintTimerRef.current = null;
+        }
+    }, []);
 
     const handleCanvasPointerDown = (e) => {
         if (engineState.current.isOver || !canvasRef.current) return;
@@ -414,8 +439,12 @@ const GameArea = ({ onGameEnd }) => {
 
         // Resize handler
         const resize = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            sizeRef.current = { w, h, dpr };
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
         };
         window.addEventListener('resize', resize);
         resize();
@@ -443,8 +472,11 @@ const GameArea = ({ onGameEnd }) => {
 
         audioEngine.playBGM(useGameStore.getState().equippedBgm);
 
+        engineState.current.hidden = false;
+        engineState.current.spawnPausedByHidden = false;
+
         const timer = setInterval(() => {
-            if (!engineState.current.isOver) {
+            if (!engineState.current.isOver && !engineState.current.hidden) {
                 timeRef.current += 1;
                 incrementTime();
 
@@ -468,8 +500,8 @@ const GameArea = ({ onGameEnd }) => {
                     audioEngine.playBossBGM();
 
 
-                    const canvasWidth = canvasRef.current ? canvasRef.current.width : window.innerWidth;
-                    const canvasHeight = canvasRef.current ? canvasRef.current.height : window.innerHeight;
+                    const canvasWidth = sizeRef.current.w;
+                    const canvasHeight = sizeRef.current.h;
                     engineState.current.floatingTexts.push({
                         x: canvasWidth / 2, y: canvasHeight / 3,
                         text: '⚠ BOSS INCOMING ⚠', colorHex: '#ef4444', life: 2.0
@@ -503,7 +535,7 @@ const GameArea = ({ onGameEnd }) => {
                     });
 
                     audioEngine.playBossBGM();
-                    const canvasWidth = canvasRef.current ? canvasRef.current.width : window.innerWidth;
+                    const canvasWidth = sizeRef.current.w;
                     engineState.current.floatingTexts.push({
                         x: canvasWidth / 2, y: 200,
                         text: '⚠ CORE GUARDIAN ⚠', colorHex: '#ef4444', life: 3.0
@@ -520,6 +552,11 @@ const GameArea = ({ onGameEnd }) => {
             // If a newer generation has started, this chain is obsolete - stop.
             if (generation !== spawnGeneration) return;
             if (engineState.current.isOver) return;
+            // 分頁隱藏：停止生成鏈，回到分頁時由 visibilitychange 重新啟動
+            if (engineState.current.hidden) {
+                engineState.current.spawnPausedByHidden = true;
+                return;
+            }
 
             const state = useGameStore.getState();
             const gm = state.mode;
@@ -584,6 +621,24 @@ const GameArea = ({ onGameEnd }) => {
         // Start initial spawn chain
         spawnSequence(spawnGeneration);
 
+        // 分頁隱藏時暫停計時、生成與背景音樂，回來時恢復（不影響已結束狀態）
+        const handleVisibility = () => {
+            if (engineState.current.isOver) return;
+            if (document.hidden) {
+                engineState.current.hidden = true;
+                audioEngine.setMuted(true);
+            } else {
+                engineState.current.hidden = false;
+                audioEngine.setMuted(false);
+                lastTime = performance.now();
+                if (engineState.current.spawnPausedByHidden) {
+                    engineState.current.spawnPausedByHidden = false;
+                    engineState.current.triggerSpawn();
+                }
+            }
+        };
+        document.addEventListener('visibilitychange', handleVisibility);
+
         let animationFrame;
         let lastTime = performance.now();
 
@@ -599,10 +654,10 @@ const GameArea = ({ onGameEnd }) => {
             // Phase 6: Time Freeze effect
             if (isTimeFrozen) deltaTime = 0;
 
-            const width = canvas.width;
-            const height = canvas.height;
+            const { w: width, h: height, dpr } = sizeRef.current;
 
-            // Clear
+            // Clear（以邏輯座標繪製，backing store 由 dpr 放大）
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, width, height);
 
             // Screen Shake Transform
@@ -637,7 +692,7 @@ const GameArea = ({ onGameEnd }) => {
                         hpDeducted += 5; // Boss escape hurts a lot
                         useGameStore.getState().resetCombo();
                         triggerShake();
-                        const canvasWidth = canvasRef.current ? canvasRef.current.width : window.innerWidth;
+                        const canvasWidth = sizeRef.current.w;
                         engineState.current.floatingTexts.push({ x: canvasWidth / 2, y: height / 2, text: 'BOSS ESCAPED! -5 HP', colorHex: '#ef4444', life: 1.5 });
                     } else if (l.type !== 'BOMB') {
                         const curMode = useGameStore.getState().mode;
@@ -645,7 +700,7 @@ const GameArea = ({ onGameEnd }) => {
                         const firstMissForgiven = curMode === 'ADVANCED' && !engineState.current.firstMissUsed;
                         if (firstMissForgiven) {
                             engineState.current.firstMissUsed = true;
-                            const cw = canvasRef.current ? canvasRef.current.width : window.innerWidth;
+                            const cw = sizeRef.current.w;
                             engineState.current.floatingTexts.push({
                                 x: cw / 2, y: height / 2 - 40,
                                 text: '寬限免扣血！', colorHex: '#fbbf24', life: 1.5
@@ -682,7 +737,13 @@ const GameArea = ({ onGameEnd }) => {
 
                         ctx.save();
                         ctx.font = "bold 32px 'Orbitron', sans-serif";
-                        const textWidth = ctx.measureText(l.char).width;
+                        // 字寬快取：字型載入狀態改變時才重算一次
+                        const twKey = 'n32' + (document.fonts ? document.fonts.status : '');
+                        if (l.textWidth === undefined || l.textWidthKey !== twKey) {
+                            l.textWidth = ctx.measureText(l.char).width;
+                            l.textWidthKey = twKey;
+                        }
+                        const textWidth = l.textWidth;
                         const size = isWord ? Math.max(64, textWidth + 40) : 64;
 
                         ctx.translate(x, y);
@@ -745,7 +806,12 @@ const GameArea = ({ onGameEnd }) => {
 
                         ctx.save();
                         ctx.font = "bold 48px 'Orbitron', sans-serif";
-                        const textWidth = ctx.measureText(l.char).width;
+                        const twKey = 'b48' + (document.fonts ? document.fonts.status : '');
+                        if (l.textWidth === undefined || l.textWidthKey !== twKey) {
+                            l.textWidth = ctx.measureText(l.char).width;
+                            l.textWidthKey = twKey;
+                        }
+                        const textWidth = l.textWidth;
                         const bossWidth = Math.max(200, textWidth + 60);
                         const bossHeight = 80;
 
@@ -873,6 +939,7 @@ const GameArea = ({ onGameEnd }) => {
             clearTimeout(engineState.current.spawnTimeout);
             cancelAnimationFrame(animationFrame);
             window.removeEventListener('resize', resize);
+            document.removeEventListener('visibilitychange', handleVisibility);
             engineState.current.isOver = true;
             audioEngine.stopBGM();
         };
@@ -975,6 +1042,12 @@ const GameArea = ({ onGameEnd }) => {
                     </div>
                 </div>
             </div>
+
+            {imeHint && (
+                <div className="absolute top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none bg-amber-500/20 backdrop-blur-md border border-amber-400/40 px-4 py-2 rounded-xl text-amber-200 font-sans font-bold text-sm md:text-base shadow-[0_0_15px_rgba(251,191,36,0.2)]">
+                    請切換到英文輸入法
+                </div>
+            )}
 
             {/* Consumables HUD (Stable) */}
             <div className="absolute bottom-24 right-4 md:right-10 flex flex-col gap-4 z-30">
