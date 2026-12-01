@@ -1,9 +1,25 @@
 import { auth, db, googleProvider } from './firebase';
 import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, addDoc, query, where, getDocs, orderBy, arrayUnion, increment } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, addDoc, query, where, getDocs, orderBy, arrayUnion, increment, writeBatch } from 'firebase/firestore';
 
 const USERS_COLLECTION = 'users';
 const CLASSES_COLLECTION = 'classes';
+
+// 信箱等個資不放在公開的 users/{uid}（排行榜會整份讀取），
+// 改放在 users/{uid}/private/profile，只有本人與老師讀得到。
+const privateProfileRef = (uid) => doc(db, USERS_COLLECTION, uid, 'private', 'profile');
+
+const savePrivateProfile = async (user) => {
+    try {
+        await setDoc(privateProfileRef(user.uid), {
+            email: user.email || null,
+            updatedAt: serverTimestamp()
+        }, { merge: true });
+    } catch (e) {
+        // 不影響登入流程，下次登入會再寫一次
+        console.warn('Save private profile failed:', e?.message || e);
+    }
+};
 
 // Monitor auth state
 export const subscribeToAuth = (callback) => {
@@ -57,7 +73,6 @@ export const ensureUserDocument = async (user) => {
         await setDoc(userRef, {
             uid: user.uid,
             displayName: user.displayName,
-            email: user.email,
             photoURL: user.photoURL,
             coins: 0,
             achievements: [],
@@ -101,6 +116,7 @@ export const ensureUserDocument = async (user) => {
             photoURL: user.photoURL
         });
     }
+    await savePrivateProfile(user);
 };
 
 // Fetch user profile data
@@ -243,18 +259,24 @@ export const syncEconomyToCloud = async (uid, economyData) => {
 };
 
 // Upgrade user to teacher role
+// 導師代碼不再打包進前端：代碼存在只有安全規則讀得到的 typeen_config/teacher，
+// 這裡把輸入的代碼寫進本人的 private/teacherClaim，並在同一批次申請 role，
+// 由 Firestore 安全規則比對代碼是否正確；錯誤時整批被拒絕。
 export const upgradeToTeacher = async (uid, secretInput) => {
-    if (!uid) return false;
-    const correctSecret = import.meta.env.VITE_TEACHER_SECRET;
-
-    if (secretInput && correctSecret && secretInput.trim() === correctSecret.trim()) {
-        const userRef = doc(db, USERS_COLLECTION, uid);
-        await updateDoc(userRef, {
-            role: 'teacher'
+    if (!uid || !secretInput || !secretInput.trim()) return false;
+    try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, USERS_COLLECTION, uid, 'private', 'teacherClaim'), {
+            code: secretInput.trim(),
+            requestedAt: serverTimestamp()
         });
+        batch.update(doc(db, USERS_COLLECTION, uid), { role: 'teacher' });
+        await batch.commit();
         return true;
+    } catch (e) {
+        console.warn('Teacher upgrade rejected:', e?.code || e);
+        return false;
     }
-    return false;
 };
 
 // ================= CLASSS & TEACHER APIS =================
@@ -345,7 +367,15 @@ export const getClassStudents = async (classId) => {
             where("joinedClasses", "array-contains", classId)
         );
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => doc.data());
+        const students = snapshot.docs.map(d => ({ uid: d.id, ...d.data() }));
+        // 信箱放在各學生的 private/profile，老師才讀得到
+        await Promise.all(students.map(async (s) => {
+            try {
+                const p = await getDoc(privateProfileRef(s.uid));
+                if (p.exists()) s.email = p.data().email || '';
+            } catch (e) { /* 讀不到就不顯示信箱 */ }
+        }));
+        return students;
     } catch (e) {
         console.error("Error fetching students:", e);
         return [];

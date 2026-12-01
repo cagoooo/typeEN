@@ -1,22 +1,75 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isTeacher() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', null) == 'teacher';
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // 導師代碼存在 typeen_config/teacher（前端讀不到），
+    // 申請者在同一批次寫入 users/{uid}/private/teacherClaim，這裡比對兩者是否相同。
+    function teacherClaimValid(userId) {
+      return getAfter(/databases/$(database)/documents/users/$(userId)/private/teacherClaim).data.code
+        == get(/databases/$(database)/documents/typeen_config/teacher).data.code;
+    }
+
+    // 公開資料（排行榜、分享頁會讀）：不可含信箱；role 只能透過導師代碼取得。
     match /users/{userId} {
       allow read: if true;
-      allow write: if request.auth != null && (request.auth.uid == userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher');
+
+      allow create: if signedIn() && request.auth.uid == userId
+        && !request.resource.data.keys().hasAny(['role', 'email']);
+
+      allow update: if signedIn() && (
+        // 本人：可更新自己的資料，但不能改 role、不能把信箱寫回公開資料
+        (request.auth.uid == userId
+          && !changedKeys().hasAny(['role'])
+          && !('email' in request.resource.data))
+        // 本人：用正確的導師代碼開通導師權限（只能動 role）
+        || (request.auth.uid == userId
+          && changedKeys().hasOnly(['role'])
+          && request.resource.data.role == 'teacher'
+          && teacherClaimValid(userId))
+        // 導師：只能重設學生成績、移出班級
+        || (request.auth.uid != userId && isTeacher()
+          && changedKeys().hasOnly(['stats', 'needsHardReset', 'lastSyncedAt', 'joinedClasses']))
+      );
+
+      allow delete: if false;
+
+      // 私人資料（信箱、導師代碼申請）：只有本人與導師讀得到，只有本人能寫
+      match /private/{docId} {
+        allow read: if signedIn() && (request.auth.uid == userId || isTeacher());
+        allow write: if signedIn() && request.auth.uid == userId;
+      }
     }
+
+    // 系統設定（含導師代碼）：只給安全規則內部比對使用，前端不可讀寫
+    match /typeen_config/{docId} {
+      allow read, write: if false;
+    }
+
     match /classes/{classId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
-      allow update, delete: if request.auth != null && resource.data.teacherUid == request.auth.uid;
+      allow read: if signedIn();
+      allow create: if isTeacher();
+      allow update, delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
     }
     match /leaderboard/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if signedIn();
     }
     match /typetc_leaderboard/{document=**} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if signedIn();
     }
   }
 }
