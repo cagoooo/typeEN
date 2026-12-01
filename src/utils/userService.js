@@ -8,7 +8,10 @@ const CLASSES_COLLECTION = 'classes';
 // Monitor auth state
 export const subscribeToAuth = (callback) => {
     return onAuthStateChanged(auth, (user) => {
-        callback(user);
+        // 同網域的 typeTC 會用匿名登入，登入狀態存在同一個瀏覽器儲存區，
+        // typeEN 會「看到」這個匿名身分。typeEN 只接受 Google 登入，匿名一律當成未登入，
+        // 避免替無名帳號建檔、成績存進找不回來的帳號。
+        callback(user && !user.isAnonymous ? user : null);
     });
 };
 

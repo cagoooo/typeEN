@@ -1,4 +1,4 @@
-import { collection, query, orderBy, limit, getDocs, where } from 'firebase/firestore';
+import { collection, query, orderBy, limit, getDocs, where, getCountFromServer } from 'firebase/firestore';
 import { db } from './firebase';
 
 const COLLECTION_NAME = 'users';
@@ -208,9 +208,10 @@ export const getUserRank = async (gameMode, userValue) => {
             );
         }
 
-        const snapshot = await getDocs(q);
+        // 只向伺服器要「人數」，不把每位玩家的整份資料下載下來
+        const snapshot = await getCountFromServer(q);
         // 排名 = 比自己強的人數 + 1
-        return snapshot.size + 1;
+        return snapshot.data().count + 1;
     } catch (e) {
         console.error('Error getting user rank: ', e);
         return null;
