@@ -63,10 +63,6 @@ service cloud.firestore {
       allow create: if isTeacher();
       allow update, delete: if signedIn() && resource.data.teacherUid == request.auth.uid;
     }
-    match /leaderboard/{document=**} {
-      allow read: if true;
-      allow write: if signedIn();
-    }
     match /typetc_leaderboard/{document=**} {
       allow read: if true;
       allow write: if signedIn();
