@@ -588,8 +588,8 @@ function App() {
 
             {/* Start Screen */}
             {gameState === 'START' && (
-                <div className="min-h-screen w-full z-10 flex flex-col items-center justify-start bg-gray-900/90 backdrop-blur-sm py-12 px-4 sm:px-6">
-                    <div className="relative text-center p-6 md:p-10 rounded-3xl border border-indigo-500/30 shadow-[0_0_50px_rgba(99,102,241,0.2)] bg-gray-950/80 z-10 w-full max-w-4xl lg:max-w-[min(1440px,94vw)] lg:p-12 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:items-center">
+                <div className="min-h-screen w-full z-10 flex flex-col items-center justify-start bg-gray-900/90 backdrop-blur-sm py-5 sm:py-12 px-3 sm:px-6">
+                    <div className="relative text-center p-4 sm:p-6 md:p-10 rounded-3xl border border-indigo-500/30 shadow-[0_0_50px_rgba(99,102,241,0.2)] bg-gray-950/80 z-10 w-full max-w-4xl lg:max-w-[min(1440px,94vw)] lg:p-12 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:items-center">
                         {/* 桌機左欄：標題、登入、模式按鈕 */}
                         <div className="min-w-0">
                         <h1 className="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-6 lg:mb-8 lg:text-7xl xl:text-8xl 2xl:text-[6.5rem] font-['Press_Start_2P'] drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] leading-tight">
@@ -755,40 +755,40 @@ function App() {
                             );
                         })()}
 
-                        <div className="flex flex-wrap gap-4 justify-center items-center max-w-2xl mx-auto lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:max-w-none">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto lg:grid-cols-2 xl:grid-cols-3 lg:max-w-none">
                             <button
                                 onClick={() => setGameState('CAMPAIGN_MAP')}
-                                className="px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
+                                className="px-3 sm:px-8 py-3.5 sm:py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 劇情戰役
                             </button>
                             <button
                                 onClick={() => startGame('BEGINNER')}
-                                className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
+                                className="px-3 sm:px-8 py-3.5 sm:py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 初學者模式
                             </button>
                             <button
                                 onClick={() => setShowAdvancedPicker(true)}
-                                className="px-8 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(20,184,166,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
+                                className="px-3 sm:px-8 py-3.5 sm:py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(20,184,166,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 進階模式
                             </button>
                             <button
                                 onClick={() => startGame('NORMAL')}
-                                className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
+                                className="px-3 sm:px-8 py-3.5 sm:py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 一般模式
                             </button>
                             <button
                                 onClick={() => startGame('ENDLESS')}
-                                className="px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
+                                className="px-3 sm:px-8 py-3.5 sm:py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 無盡生存
                             </button>
                             <button
                                 onClick={() => startGame('WORD')}
-                                className="px-8 py-3 bg-yellow-600 hover:bg-yellow-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(234,179,8,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
+                                className="px-3 sm:px-8 py-3.5 sm:py-3 bg-yellow-600 hover:bg-yellow-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(234,179,8,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 單字挑戰
                             </button>

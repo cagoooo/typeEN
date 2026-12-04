@@ -78,34 +78,41 @@ const StoryCutscene = () => {
     const nextLabel = phase === 'ready' ? '🚀 開始任務' : phase === 'intel' ? '我記住了，下一步' : (isTyping ? '顯示全文' : (lineIndex < lines.length - 1 ? '下一句' : '看資安小知識'));
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950 overflow-y-auto p-4 sm:p-8">
+        <div className="fixed inset-0 z-50 flex justify-center bg-gray-950 overflow-y-auto p-2 sm:p-8">
             {/* 掃描線背景 */}
             <div className="fixed inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] opacity-60" aria-hidden="true"></div>
 
-            <div className="relative z-10 w-full max-w-[min(1100px,94vw)] my-auto rounded-3xl border border-cyan-500/30 bg-gray-900/85 shadow-[0_0_40px_rgba(6,182,212,0.15)] overflow-hidden">
-                {/* 頁首：關卡名稱＋步驟 */}
-                <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-4 border-b border-cyan-500/20 bg-gray-950/60">
-                    <div>
+            <div className="relative z-10 w-full max-w-[min(1100px,94vw)] my-auto rounded-3xl border border-cyan-500/30 bg-gray-900/85 shadow-[0_0_40px_rgba(6,182,212,0.15)]">
+                {/* 頁首：任務編號＋略過／關卡名稱／三段式步驟條 */}
+                <div className="rounded-t-3xl px-4 sm:px-8 pt-4 pb-3 sm:pt-5 sm:pb-4 border-b border-cyan-500/20 bg-gray-950/60">
+                    <div className="flex items-center justify-between gap-3">
                         <div className="text-cyan-400 text-sm sm:text-base font-bold tracking-wider">🛡️ 校園資安任務 {levelNo}／{CAMPAIGN_LEVELS.length}</div>
-                        <h2 className="text-white text-2xl sm:text-3xl font-bold mt-1">{level.name}</h2>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        {PHASES.map((p, i) => (
-                            <span key={p} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-sm sm:text-base font-bold border ${phase === p ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : PHASES.indexOf(phase) > i ? 'border-cyan-700 text-cyan-600' : 'border-gray-700 text-gray-500'}`}>
-                                {i + 1}<span className={phase === p ? '' : 'hidden sm:inline'}>. {PHASE_LABEL[p]}</span>
-                            </span>
-                        ))}
                         <button
                             onClick={startGame}
-                            className="whitespace-nowrap ml-1 px-3 py-1.5 rounded-full text-sm text-gray-400 hover:text-white border border-gray-700 hover:border-gray-500 transition-colors"
+                            className="flex-shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-sm text-gray-400 hover:text-white border border-gray-700 hover:border-gray-500 transition-colors"
                             title="略過說明，直接開始"
                         >
-                            略過
+                            略過 ⏭
                         </button>
                     </div>
+                    <h2 className="text-white text-[1.6rem] leading-tight sm:text-3xl font-bold mt-1.5">{level.name}</h2>
+                    <ol className="mt-3 grid grid-cols-3 gap-2 sm:gap-3" aria-label="任務步驟">
+                        {PHASES.map((p, i) => {
+                            const cur = PHASES.indexOf(phase);
+                            const state = i === cur ? 'now' : i < cur ? 'done' : 'todo';
+                            return (
+                                <li key={p} aria-current={state === 'now' ? 'step' : undefined}>
+                                    <div className={`h-1.5 rounded-full transition-colors ${state === 'now' ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.7)]' : state === 'done' ? 'bg-cyan-700' : 'bg-gray-700'}`} />
+                                    <div className={`mt-1.5 whitespace-nowrap text-xs sm:text-sm font-bold ${state === 'now' ? 'text-cyan-200' : state === 'done' ? 'text-cyan-600' : 'text-gray-500'}`}>
+                                        {state === 'done' ? '✓' : i + 1} {PHASE_LABEL[p]}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ol>
                 </div>
 
-                <div className="px-5 sm:px-8 py-6 sm:py-8 min-h-[340px]">
+                <div className="px-4 sm:px-8 py-5 sm:py-8 min-h-[300px] sm:min-h-[340px]">
                     {/* 1. 劇情對話 */}
                     {phase === 'story' && (
                         <div className="space-y-4 cursor-pointer" onClick={handleNext}>
@@ -185,11 +192,11 @@ const StoryCutscene = () => {
                 </div>
 
                 {/* 頁尾：下一步 */}
-                <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-4 border-t border-cyan-500/20 bg-gray-950/60">
-                    <span className="text-gray-400 text-sm sm:text-base">按 <kbd className="px-2 py-0.5 rounded bg-gray-800 border border-gray-600 text-gray-200">空白鍵</kbd> 或點按鈕繼續</span>
+                <div className="rounded-b-3xl sticky bottom-0 z-10 flex items-center justify-between gap-3 px-4 sm:px-8 py-3 sm:py-4 border-t border-cyan-500/20 bg-gray-950/95 backdrop-blur">
+                    <span className="hidden sm:inline text-gray-400 text-sm sm:text-base">按 <kbd className="px-2 py-0.5 rounded bg-gray-800 border border-gray-600 text-gray-200">空白鍵</kbd> 或點按鈕繼續</span>
                     <button
                         onClick={handleNext}
-                        className={`px-6 sm:px-8 py-3 rounded-full font-bold text-lg sm:text-xl text-white transition-all hover:scale-105 active:scale-95 ${phase === 'ready' ? 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.5)]' : 'bg-cyan-600 hover:bg-cyan-500'}`}
+                        className={`w-full sm:w-auto px-6 sm:px-8 py-3 rounded-full font-bold text-lg sm:text-xl text-white transition-all hover:scale-105 active:scale-95 ${phase === 'ready' ? 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.5)]' : 'bg-cyan-600 hover:bg-cyan-500'}`}
                     >
                         {nextLabel}
                     </button>

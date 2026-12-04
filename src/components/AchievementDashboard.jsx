@@ -7,8 +7,8 @@ const AchievementDashboard = ({ onClose }) => {
     const unlockedAchievements = useGameStore(state => state.unlockedAchievements);
 
     return (
-        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-gray-950/90 backdrop-blur-md p-4 animate-[fadeIn_0.3s_ease-out]">
-            <div className="relative w-full max-w-4xl max-h-[90vh] bg-gray-900 border-2 border-yellow-500/30 rounded-3xl shadow-[0_0_50px_rgba(234,179,8,0.2)] flex flex-col overflow-hidden">
+        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-gray-950/90 backdrop-blur-md p-2 sm:p-4 animate-[fadeIn_0.3s_ease-out]">
+            <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] bg-gray-900 border-2 border-yellow-500/30 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(234,179,8,0.2)] flex flex-col overflow-hidden">
 
                 {/* Header */}
                 <div className="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-900/80 sticky top-0 z-10">

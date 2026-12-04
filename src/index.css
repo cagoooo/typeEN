@@ -235,3 +235,6 @@
 .animate-success-pulse {
     animation: success-pulse 1.5s infinite;
 }
+/* 橫向捲動列隱藏捲軸（英雄榜、商城分頁） */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

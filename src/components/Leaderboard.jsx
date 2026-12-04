@@ -97,14 +97,14 @@ const Leaderboard = ({ onClose, onStartMode }) => {
     };
 
     return (
-        <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-gray-950/95 backdrop-blur-md p-4 md:p-10">
-            <div className="relative w-full max-w-4xl h-full max-h-[85vh] flex flex-col bg-gray-900 rounded-3xl border border-indigo-500/30 shadow-[0_0_50px_rgba(99,102,241,0.15)] overflow-hidden">
+        <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-gray-950/95 backdrop-blur-md p-2 sm:p-4 md:p-10">
+            <div className="relative w-full max-w-4xl h-full max-h-[94vh] sm:max-h-[85vh] flex flex-col bg-gray-900 rounded-2xl sm:rounded-3xl border border-indigo-500/30 shadow-[0_0_50px_rgba(99,102,241,0.15)] overflow-hidden">
 
                 {/* Header */}
-                <div className="flex-shrink-0 flex items-center justify-between p-6 border-b border-gray-800">
+                <div className="flex-shrink-0 flex items-center justify-between px-4 py-3 sm:p-6 border-b border-gray-800">
                     <div className="flex items-center gap-3">
-                        <Trophy className="w-8 h-8 text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
-                        <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-500 to-orange-500 font-['Press_Start_2P'] tracking-wider">
+                        <Trophy className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]" />
+                        <h2 className="text-xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-yellow-500 to-orange-500 font-['Press_Start_2P'] tracking-wider">
                             全球英雄榜
                         </h2>
                     </div>
@@ -112,17 +112,17 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                         onClick={onClose}
                         className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-colors"
                     >
-                        <X className="w-8 h-8" />
+                        <X className="w-7 h-7 sm:w-8 sm:h-8" />
                     </button>
                 </div>
 
                 {/* Tabs */}
-                <div className="flex-shrink-0 flex gap-2 p-4 overflow-x-auto no-scrollbar border-b border-gray-800 bg-gray-950/50">
+                <div className="flex-shrink-0 flex gap-1.5 sm:gap-2 px-3 py-2.5 sm:p-4 overflow-x-auto no-scrollbar border-b border-gray-800 bg-gray-950/50">
                     {MODES.map(mode => (
                         <button
                             key={mode.id}
                             onClick={() => setCurrentMode(mode.id)}
-                            className={`px-6 py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border ${currentMode === mode.id
+                            className={`px-4 py-2 sm:px-6 sm:py-3 rounded-full font-bold whitespace-nowrap transition-all duration-300 border ${currentMode === mode.id
                                 ? `${mode.bg} ${mode.color} ${mode.border} shadow-[0_0_15px_rgba(255,255,255,0.1)] scale-105`
                                 : 'bg-transparent text-gray-500 border-transparent hover:text-gray-300 hover:bg-white/5'
                                 }`}
@@ -161,12 +161,12 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                     ) : (
                         <div className="space-y-3">
                             {/* Table Header */}
-                            <div className="grid grid-cols-12 gap-4 px-6 py-2 text-sm font-bold text-gray-500 sticky top-0 bg-gray-900/95 backdrop-blur-sm z-10 border-b border-gray-800">
+                            <div className="grid grid-cols-12 gap-2 sm:gap-4 px-3 sm:px-6 py-2 text-xs sm:text-sm font-bold text-gray-500 sticky top-0 bg-gray-900/95 backdrop-blur-sm z-10 border-b border-gray-800">
                                 <div className="col-span-2 sm:col-span-1 text-center">排名</div>
-                                <div className="col-span-5 sm:col-span-5">特工代號</div>
-                                <div className="col-span-5 sm:col-span-6 grid grid-cols-2 md:grid-cols-3 gap-2 text-right md:text-center">
-                                    <div className="col-span-1"><Clock className="w-4 h-4 inline mr-1" />{currentMode === 'ENDLESS' ? '存活時間' : '通關時間'}</div>
-                                    <div className="col-span-1"><Flame className="w-4 h-4 inline mr-1" />最大連擊</div>
+                                <div className="col-span-6 sm:col-span-5">特工代號</div>
+                                <div className="col-span-4 sm:col-span-6 grid grid-cols-2 md:grid-cols-3 gap-2 text-right md:text-center">
+                                    <div className="col-span-1 whitespace-nowrap"><Clock className="hidden sm:inline w-4 h-4 mr-1" /><span className="hidden sm:inline">{currentMode === 'ENDLESS' ? '存活' : '通關'}</span>時間</div>
+                                    <div className="col-span-1 whitespace-nowrap"><Flame className="hidden sm:inline w-4 h-4 mr-1" /><span className="hidden sm:inline">最大</span>連擊</div>
                                     <div className="hidden md:block col-span-1"><Target className="w-4 h-4 inline mr-1" />準確率估計</div>
                                 </div>
                             </div>
@@ -187,7 +187,7 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                                     <div
                                         key={score.id || index}
                                         ref={isMe ? selfRowRef : null}
-                                        className={`group grid grid-cols-12 gap-4 items-center px-6 py-4 rounded-xl transition-all duration-300 hover:scale-[1.01] hover:bg-white/5 border border-transparent hover:border-white/10 ${isMe ? 'ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900 animate-pulse-slow bg-indigo-500/15 border-indigo-400/50' :
+                                        className={`group grid grid-cols-12 gap-2 sm:gap-4 items-center px-3 py-3 sm:px-6 sm:py-4 rounded-xl transition-all duration-300 hover:scale-[1.01] hover:bg-white/5 border border-transparent hover:border-white/10 ${isMe ? 'ring-2 ring-indigo-400 ring-offset-2 ring-offset-gray-900 animate-pulse-slow bg-indigo-500/15 border-indigo-400/50' :
                                             !isCleared ? 'bg-gray-800/20 opacity-80' :
                                                 index === 0 ? 'bg-gradient-to-r from-yellow-500/20 to-transparent border-yellow-500/30' :
                                                     index === 1 ? 'bg-gradient-to-r from-gray-300/10 to-transparent border-gray-300/20' :
@@ -195,7 +195,7 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                                                             'bg-gray-800/40'
                                             }`}
                                     >
-                                        <div className={`col-span-2 sm:col-span-1 text-center font-['Press_Start_2P'] text-xl ${isMe ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(129,140,248,0.8)]' :
+                                        <div className={`col-span-2 sm:col-span-1 text-center font-['Press_Start_2P'] text-xs sm:text-xl ${isMe ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(129,140,248,0.8)]' :
                                             !isCleared ? 'text-gray-500' :
                                                 index === 0 ? 'text-yellow-400 drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]' :
                                                     index === 1 ? 'text-gray-300' :
@@ -204,9 +204,9 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                                             }`}>
                                             #{index + 1}
                                         </div>
-                                        <div className="col-span-5 sm:col-span-5 flex items-center gap-3 font-bold group-hover:text-indigo-300 transition-colors truncate">
+                                        <div className="col-span-6 sm:col-span-5 min-w-0 flex items-center gap-2 sm:gap-3 font-bold group-hover:text-indigo-300 transition-colors truncate">
                                             {/* Avatar with Border */}
-                                            <div className={`relative flex-shrink-0 w-10 h-10 rounded-full overflow-hidden flex items-center justify-center ${score.appearance?.border && score.appearance.border !== 'none' ? `border-${score.appearance.border}` : 'border border-gray-700 bg-gray-900/50'}`}>
+                                            <div className={`relative flex-shrink-0 w-8 h-8 sm:w-10 sm:h-10 rounded-full overflow-hidden flex items-center justify-center ${score.appearance?.border && score.appearance.border !== 'none' ? `border-${score.appearance.border}` : 'border border-gray-700 bg-gray-900/50'}`}>
                                                 {/* 去識別化：只有自己看得到自己的照片，其他人顯示遊戲頭像 */}
                                                 {isMe && userProfile?.photoURL ? (
                                                     <img src={userProfile.photoURL} alt="" className="w-full h-full object-cover" />
@@ -219,19 +219,19 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                                                 )}
                                             </div>
 
-                                            <div className="flex flex-col truncate">
+                                            <div className="flex flex-col min-w-0 truncate">
                                                 {score.appearance?.title && (
                                                     <span className="text-[10px] text-fuchsia-400 font-bold tracking-tighter opacity-70">
                                                         《{score.appearance.title}》
                                                     </span>
                                                 )}
-                                                <span className={`text-lg md:text-xl truncate group-hover:text-indigo-300 ${isMe ? 'text-indigo-200' : 'text-white'}`}>
+                                                <span className={`text-base sm:text-lg md:text-xl truncate group-hover:text-indigo-300 ${isMe ? 'text-indigo-200' : 'text-white'}`}>
                                                     {isMe ? (userProfile?.displayName || score.playerName) : maskName(score.playerName)}
                                                     {isMe && <span className="ml-2 text-xs text-indigo-300 font-['Press_Start_2P'] tracking-wider">YOU</span>}
                                                 </span>
                                             </div>
                                         </div>
-                                        <div className="col-span-5 sm:col-span-6 grid grid-cols-2 md:grid-cols-3 gap-2 text-right md:text-center font-['Orbitron']">
+                                        <div className="col-span-4 sm:col-span-6 grid grid-cols-2 md:grid-cols-3 gap-2 text-right md:text-center text-sm sm:text-base font-['Orbitron']">
                                             <div className={`col-span-1 font-bold ${isCleared ? modeColor : 'text-gray-500'}`} title={!isCleared ? '尚未通關' : ''}>
                                                 {isCleared ? `${timeValue}s` : '未通關'}
                                             </div>

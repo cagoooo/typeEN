@@ -95,19 +95,19 @@ const Shop = ({ onClose }) => {
     };
 
     return (
-        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-gray-950/90 backdrop-blur-md p-4 animate-[fadeIn_0.3s_ease-out]">
-            <div className="relative w-full max-w-5xl max-h-[90vh] bg-gray-900 border-2 border-fuchsia-500/30 rounded-3xl shadow-[0_0_50px_rgba(217,70,239,0.2)] flex flex-col overflow-hidden">
+        <div className="absolute inset-0 z-[60] flex items-center justify-center bg-gray-950/90 backdrop-blur-md p-2 sm:p-4 animate-[fadeIn_0.3s_ease-out]">
+            <div className="relative w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] bg-gray-900 border-2 border-fuchsia-500/30 rounded-2xl sm:rounded-3xl shadow-[0_0_50px_rgba(217,70,239,0.2)] flex flex-col overflow-hidden">
 
                 {/* Header */}
-                <div className="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-900/80 sticky top-0 z-10">
-                    <div className="flex items-center gap-4">
-                        <ShoppingCart className="w-8 h-8 text-fuchsia-400" />
-                        <h2 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-pink-300 font-['Orbitron'] tracking-wider">
-                            霓虹商城 NEON SHOP
+                <div className="flex-shrink-0 px-4 py-3 sm:p-6 border-b border-gray-800 flex justify-between items-center gap-3 bg-gray-900/80 sticky top-0 z-10">
+                    <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                        <ShoppingCart className="w-6 h-6 sm:w-8 sm:h-8 text-fuchsia-400 flex-shrink-0" />
+                        <h2 className="whitespace-nowrap text-xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 to-pink-300 font-['Orbitron'] tracking-wider">
+                            霓虹商城<span className="hidden sm:inline"> NEON SHOP</span>
                         </h2>
                     </div>
-                    <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2 px-4 py-2 bg-gray-800 rounded-full border border-yellow-500/30 shadow-[0_0_10px_rgba(234,179,8,0.1)]">
+                    <div className="flex items-center gap-2 sm:gap-6 flex-shrink-0">
+                        <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-800 rounded-full border border-yellow-500/30 shadow-[0_0_10px_rgba(234,179,8,0.1)]">
                             <span className="text-xl">🪙</span>
                             <span className="text-yellow-400 font-bold font-['Orbitron'] text-xl">{coins}</span>
                         </div>
@@ -121,7 +121,7 @@ const Shop = ({ onClose }) => {
                 </div>
 
                 {/* Tabs */}
-                <div className="px-8 pt-4 flex gap-4 border-b border-gray-800 bg-gray-900/50">
+                <div className="flex-shrink-0 px-2 sm:px-8 pt-2 sm:pt-4 flex gap-1 sm:gap-4 overflow-x-auto no-scrollbar border-b border-gray-800 bg-gray-900/50">
                     {[
                         { id: 'THEMES', label: '主題特效', icon: Star },
                         { id: 'CONSUMABLES', label: '實用道具', icon: Package },
@@ -131,7 +131,7 @@ const Shop = ({ onClose }) => {
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`flex items-center gap-2 px-6 py-3 font-bold transition-all border-b-2 ${activeTab === tab.id
+                            className={`flex-shrink-0 whitespace-nowrap flex items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base font-bold transition-all border-b-2 ${activeTab === tab.id
                                 ? 'text-fuchsia-400 border-fuchsia-500 bg-fuchsia-500/10'
                                 : 'text-gray-500 border-transparent hover:text-gray-300 hover:bg-gray-800'
                                 }`}
@@ -143,7 +143,7 @@ const Shop = ({ onClose }) => {
                 </div>
 
                 {/* Content */}
-                <div className="p-8 overflow-y-auto custom-scrollbar flex-1">
+                <div className="p-3 sm:p-8 overflow-y-auto custom-scrollbar flex-1">
                     {/* Themes Tab */}
                     {activeTab === 'THEMES' && (
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
