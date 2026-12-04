@@ -22,18 +22,19 @@ service cloud.firestore {
         == get(/databases/$(database)/documents/typeen_config/teacher).data.code;
     }
 
-    // 公開資料（排行榜、分享頁會讀）：不可含信箱；role 只能透過導師代碼取得。
+    // 公開資料（排行榜、分享頁會讀）：不可含信箱與 Google 照片，姓名只存遮罩版（完整姓名在 private/profile）；role 只能透過導師代碼取得。
     match /users/{userId} {
       allow read: if true;
 
       allow create: if signedIn() && request.auth.uid == userId
-        && !request.resource.data.keys().hasAny(['role', 'email']);
+        && !request.resource.data.keys().hasAny(['role', 'email', 'photoURL']);
 
       allow update: if signedIn() && (
         // 本人：可更新自己的資料，但不能改 role、不能把信箱寫回公開資料
         (request.auth.uid == userId
           && !changedKeys().hasAny(['role'])
-          && !('email' in request.resource.data))
+          && !('email' in request.resource.data)
+          && !('photoURL' in request.resource.data))
         // 本人：用正確的導師代碼開通導師權限（只能動 role）
         || (request.auth.uid == userId
           && changedKeys().hasOnly(['role'])
@@ -46,7 +47,7 @@ service cloud.firestore {
 
       allow delete: if false;
 
-      // 私人資料（信箱、導師代碼申請）：只有本人與導師讀得到，只有本人能寫
+      // 私人資料（信箱、完整姓名、照片、導師代碼申請）：只有本人與導師讀得到，只有本人能寫
       match /private/{docId} {
         allow read: if signedIn() && (request.auth.uid == userId || isTeacher());
         allow write: if signedIn() && request.auth.uid == userId;

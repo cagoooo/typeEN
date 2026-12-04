@@ -2,9 +2,13 @@
 // 例：「30503江宸諒」→「305班 江O諒」、「王婕羽」→「王O羽」、「王明」→「王O」、「Chris」→「C***」
 const CJK = /[㐀-鿿豈-﫿]/;
 
+// 已經是遮罩格式（305班 江O諒、王O羽、王O、C***）就原樣回傳，避免重複遮罩
+const MASKED = /^(\d{3}班 )?(?:[㐀-鿿豈-﫿](?:O+[㐀-鿿豈-﫿]?)?|[^\s]\*{1,3}|\d{3}班 ?同學)$/;
+
 export const maskName = (raw, fallback = '特工') => {
     let s = String(raw || '').trim();
     if (!s) return fallback;
+    if (MASKED.test(s)) return s;
 
     // 開頭的學號（班級 3 碼＋座號 2 碼）：只留班級，座號拿掉
     let prefix = '';

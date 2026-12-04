@@ -1,18 +1,21 @@
 import { auth, db, googleProvider } from './firebase';
 import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, addDoc, query, where, getDocs, orderBy, arrayUnion, increment, writeBatch } from 'firebase/firestore';
+import { maskName } from './privacy';
+import { doc, getDoc, setDoc, updateDoc, deleteField, serverTimestamp, collection, addDoc, query, where, getDocs, orderBy, arrayUnion, increment, writeBatch } from 'firebase/firestore';
 
 const USERS_COLLECTION = 'users';
 const CLASSES_COLLECTION = 'classes';
 
-// 信箱等個資不放在公開的 users/{uid}（排行榜會整份讀取），
-// 改放在 users/{uid}/private/profile，只有本人與老師讀得到。
+// 信箱、完整姓名、Google 照片等個資不放在公開的 users/{uid}（排行榜會整份讀取），
+// 改放在 users/{uid}/private/profile，只有本人與老師讀得到；公開資料只存遮罩後的姓名（例：305班 江O諒）。
 const privateProfileRef = (uid) => doc(db, USERS_COLLECTION, uid, 'private', 'profile');
 
 const savePrivateProfile = async (user) => {
     try {
         await setDoc(privateProfileRef(user.uid), {
             email: user.email || null,
+            displayName: user.displayName || null,
+            photoURL: user.photoURL || null,
             updatedAt: serverTimestamp()
         }, { merge: true });
     } catch (e) {
@@ -72,8 +75,7 @@ export const ensureUserDocument = async (user) => {
         // Create initial user profile
         await setDoc(userRef, {
             uid: user.uid,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
+            displayName: maskName(user.displayName),
             coins: 0,
             achievements: [],
             joinedClasses: [],
@@ -112,8 +114,8 @@ export const ensureUserDocument = async (user) => {
         // Update last login
         await updateDoc(userRef, {
             lastLogin: serverTimestamp(),
-            displayName: user.displayName, // Update in case they changed it
-            photoURL: user.photoURL
+            displayName: maskName(user.displayName), // 公開資料只存遮罩姓名
+            photoURL: deleteField() // 照片改存私人區
         });
     }
     await savePrivateProfile(user);
@@ -124,10 +126,21 @@ export const getUserProfile = async (uid) => {
     if (!uid) return null;
     const userRef = doc(db, USERS_COLLECTION, uid);
     const userSnap = await getDoc(userRef);
-    if (userSnap.exists()) {
-        return userSnap.data();
+    if (!userSnap.exists()) return null;
+    const data = userSnap.data();
+    // 讀自己的資料時，從私人區補回完整姓名與照片（別人的資料只會拿到遮罩姓名）
+    if (auth.currentUser && auth.currentUser.uid === uid) {
+        try {
+            const p = await getDoc(privateProfileRef(uid));
+            const priv = p.exists() ? p.data() : {};
+            data.displayName = priv.displayName || auth.currentUser.displayName || data.displayName;
+            data.photoURL = priv.photoURL || auth.currentUser.photoURL || null;
+        } catch (e) {
+            data.displayName = auth.currentUser.displayName || data.displayName;
+            data.photoURL = auth.currentUser.photoURL || null;
+        }
     }
-    return null;
+    return data;
 };
 
 // Sync local stats to Firestore (merging best scores)
@@ -372,7 +385,12 @@ export const getClassStudents = async (classId) => {
         await Promise.all(students.map(async (s) => {
             try {
                 const p = await getDoc(privateProfileRef(s.uid));
-                if (p.exists()) s.email = p.data().email || '';
+                if (p.exists()) {
+                    const priv = p.data();
+                    s.email = priv.email || '';
+                    if (priv.displayName) s.displayName = priv.displayName; // 導師看完整姓名
+                    if (priv.photoURL) s.photoURL = priv.photoURL;
+                }
             } catch (e) { /* 讀不到就不顯示信箱 */ }
         }));
         return students;
