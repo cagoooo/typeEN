@@ -31,9 +31,12 @@ const CampaignMap = () => {
                         <ArrowLeft className="w-5 h-5" />
                         返回總部
                     </button>
-                    <h2 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 font-['Press_Start_2P'] drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]">
-                        HACKER NODES
-                    </h2>
+                    <div className="text-center">
+                        <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-[0_0_10px_rgba(6,182,212,0.5)]">
+                            🛡️ 校園資安小隊
+                        </h2>
+                        <p className="text-gray-400 text-sm md:text-base mt-2 hidden sm:block">和小鱻、阿凱老師一起守護石門國小的網路</p>
+                    </div>
                     <div className="w-32"></div> {/* Spacer to center title */}
                 </div>
 
@@ -57,13 +60,13 @@ const CampaignMap = () => {
                                     <div className="flex justify-between items-center">
                                         <div className="flex flex-col">
                                             <span className={`text-sm font-mono mb-1 ${isUnlocked ? (isBoss ? 'text-red-400' : 'text-cyan-400') : 'text-gray-500'}`}>
-                                                NODE {level.id}
+                                                任務 {index + 1}{isBoss ? '・魔王關' : ''}
                                             </span>
                                             <h3 className={`text-2xl font-bold ${isUnlocked ? 'text-white' : 'text-gray-400'}`}>
                                                 {level.name}
                                             </h3>
-                                            <p className="text-gray-400 mt-2 text-sm">
-                                                {isUnlocked ? level.story[level.story.length - 1] : 'SYSTEM LOCKED'}
+                                            <p className="text-gray-300 mt-2 text-sm md:text-base leading-relaxed">
+                                                {isUnlocked ? level.mapHint : '🔒 完成上一個任務才會解鎖'}
                                             </p>
                                         </div>
                                         <div>

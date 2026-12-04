@@ -881,6 +881,22 @@ function App() {
                             </h2>
                         )}
 
+                        {/* 劇情戰役：任務回報（資安重點複習） */}
+                        {useGameStore.getState().mode === 'CAMPAIGN' && (() => {
+                            const lv = CAMPAIGN_LEVELS.find(l => l.id === useGameStore.getState().currentCampaignLevel);
+                            if (!lv || !lv.intel) return null;
+                            return (
+                                <div className="mb-6 max-w-xl mx-auto text-left rounded-2xl border border-cyan-400/40 bg-cyan-500/10 px-5 py-4">
+                                    <div className="text-cyan-300 font-bold text-lg mb-2">🐟 小鱻的任務回報</div>
+                                    {gameResult.isWin ? (
+                                        (lv.debrief || []).map((t, i) => <p key={i} className="text-gray-100 text-base md:text-lg leading-relaxed">{t}</p>)
+                                    ) : (
+                                        <p className="text-gray-100 text-base md:text-lg leading-relaxed">差一點點！手指放回 F、J，再挑戰一次。別忘了口訣：<span className="text-cyan-300 font-bold">「{lv.intel.motto}」</span></p>
+                                    )}
+                                </div>
+                            );
+                        })()}
+
                         <div className="bg-gray-800/50 backdrop-blur-sm border border-fuchsia-500/20 rounded-3xl p-8 mb-8">
                             <div className="text-xl text-gray-300 mb-8 space-y-4 font-['Orbitron']">
                                 <div className="flex justify-between items-center border-b border-gray-700/50 pb-2">

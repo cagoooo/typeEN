@@ -1,110 +1,198 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { CAMPAIGN_LEVELS } from '../utils/levels';
+import { CAMPAIGN_LEVELS, READY_CHECKLIST } from '../utils/levels';
+
+// 劇情過場：劇情（story）→ 資安小知識（intel）→ 打字前準備（ready）→ 開始遊戲
+const SPEAKER = {
+    '系統': { icon: '🖥️', color: 'text-amber-300', bar: 'border-amber-400/60' },
+    '小鱻': { icon: '🐟', color: 'text-cyan-300', bar: 'border-cyan-400/60' },
+    '阿凱老師': { icon: '👨‍🏫', color: 'text-emerald-300', bar: 'border-emerald-400/60' },
+};
+const speakerOf = (who) => SPEAKER[who] || { icon: '💬', color: 'text-gray-200', bar: 'border-gray-500/60' };
+
+const PHASES = ['story', 'intel', 'ready'];
+const PHASE_LABEL = { story: '任務劇情', intel: '資安小知識', ready: '打字前準備' };
 
 const StoryCutscene = () => {
     const currentCampaignLevel = useGameStore((state) => state.currentCampaignLevel);
     const setGameState = useGameStore((state) => state.setGameState);
-
     const resetGame = useGameStore((state) => state.resetGame);
 
-    const [storyLines, setStoryLines] = useState([]);
-    const [currentLineIndex, setCurrentLineIndex] = useState(0);
-    const [displayedText, setDisplayedText] = useState('');
-    const [isTyping, setIsTyping] = useState(false);
+    const level = useMemo(() => CAMPAIGN_LEVELS.find(l => l.id === currentCampaignLevel) || null, [currentCampaignLevel]);
+    const lines = level?.story || [];
+    const levelNo = level ? CAMPAIGN_LEVELS.indexOf(level) + 1 : 0;
 
-    useEffect(() => {
-        const level = CAMPAIGN_LEVELS.find(l => l.id === currentCampaignLevel);
-        if (level && level.story) {
-            setStoryLines(level.story);
-            setCurrentLineIndex(0);
-            setDisplayedText('');
-            setIsTyping(true);
-        } else {
-            // Failsafe: start game immediately if no story
-            resetGame();
-            setGameState('PLAYING');
-        }
-    }, [currentCampaignLevel, setGameState, resetGame]);
+    const [phase, setPhase] = useState('story');
+    const [lineIndex, setLineIndex] = useState(0);
+    const [typed, setTyped] = useState(0); // 目前這句已打出的字數
 
-    useEffect(() => {
-        if (!isTyping || storyLines.length === 0 || currentLineIndex >= storyLines.length) return;
-
-        const fullText = storyLines[currentLineIndex];
-        let charIndex = 0;
-
-        setDisplayedText(''); // Reset display text for new line
-
-        const typeInterval = setInterval(() => {
-            if (charIndex < fullText.length) {
-                setDisplayedText(prev => prev + fullText.charAt(charIndex));
-                charIndex++;
-            } else {
-                clearInterval(typeInterval);
-                setIsTyping(false);
-            }
-        }, 50); // Typing speed
-
-        return () => clearInterval(typeInterval);
-    }, [currentLineIndex, isTyping, storyLines]);
-
-    const handleNext = () => {
-        if (isTyping) {
-            // Instantly finish typing current line
-            setDisplayedText(storyLines[currentLineIndex]);
-            setIsTyping(false);
-        } else {
-            // Move to next line or start game
-            if (currentLineIndex < storyLines.length - 1) {
-                setCurrentLineIndex(prev => prev + 1);
-                setIsTyping(true);
-            } else {
-                resetGame();
-                setGameState('PLAYING');
-            }
-        }
-    };
-
-    const handleSkip = () => {
+    const startGame = useCallback(() => {
         resetGame();
         setGameState('PLAYING');
-    };
+    }, [resetGame, setGameState]);
 
-    if (storyLines.length === 0) return null;
+    // 沒有劇情資料就直接開始
+    useEffect(() => {
+        if (!level) startGame();
+        setPhase('story');
+        setLineIndex(0);
+        setTyped(0);
+    }, [level, startGame]);
+
+    const currentText = lines[lineIndex]?.text || '';
+    const isTyping = phase === 'story' && typed < Array.from(currentText).length;
+
+    // 打字機效果：用字數切片，不會漏字
+    useEffect(() => {
+        if (!isTyping) return;
+        const t = setTimeout(() => setTyped(n => n + 1), 38);
+        return () => clearTimeout(t);
+    }, [isTyping, typed]);
+
+    const handleNext = useCallback(() => {
+        if (phase === 'story') {
+            if (isTyping) { setTyped(Array.from(currentText).length); return; }
+            if (lineIndex < lines.length - 1) { setLineIndex(i => i + 1); setTyped(0); return; }
+            setPhase('intel');
+        } else if (phase === 'intel') {
+            setPhase('ready');
+        } else {
+            startGame();
+        }
+    }, [phase, isTyping, currentText, lineIndex, lines.length, startGame]);
+
+    // 空白鍵／Enter 前進
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                if (!e.repeat) handleNext();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [handleNext]);
+
+    if (!level) return null;
+
+    const nextLabel = phase === 'ready' ? '🚀 開始任務' : phase === 'intel' ? '我記住了，下一步' : (isTyping ? '顯示全文' : (lineIndex < lines.length - 1 ? '下一句' : '看資安小知識'));
 
     return (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black overflow-hidden font-mono" onClick={handleNext}>
-            {/* Scanline overlay */}
-            <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_4px,3px_100%] z-10"></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950 overflow-y-auto p-4 sm:p-8">
+            {/* 掃描線背景 */}
+            <div className="fixed inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] opacity-60" aria-hidden="true"></div>
 
-            <div className="relative z-20 w-full max-w-3xl p-8 border border-green-500/30 bg-black/80 rounded shadow-[0_0_20px_rgba(34,197,94,0.2)]">
-                <div className="text-green-500 mb-4 flex justify-between items-center border-b border-green-500/30 pb-2">
-                    <span>TERMINAL - SYSTEM CONNECTION: ESTABLISHED</span>
-                    <button
-                        onClick={(e) => { e.stopPropagation(); handleSkip(); }}
-                        className="text-gray-500 hover:text-green-400 text-sm transition-colors"
-                    >
-                        [SKIP]
-                    </button>
+            <div className="relative z-10 w-full max-w-[min(1100px,94vw)] my-auto rounded-3xl border border-cyan-500/30 bg-gray-900/85 shadow-[0_0_40px_rgba(6,182,212,0.15)] overflow-hidden">
+                {/* 頁首：關卡名稱＋步驟 */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-4 border-b border-cyan-500/20 bg-gray-950/60">
+                    <div>
+                        <div className="text-cyan-400 text-sm sm:text-base font-bold tracking-wider">🛡️ 校園資安任務 {levelNo}／{CAMPAIGN_LEVELS.length}</div>
+                        <h2 className="text-white text-2xl sm:text-3xl font-bold mt-1">{level.name}</h2>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        {PHASES.map((p, i) => (
+                            <span key={p} className={`whitespace-nowrap px-3 py-1.5 rounded-full text-sm sm:text-base font-bold border ${phase === p ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : PHASES.indexOf(phase) > i ? 'border-cyan-700 text-cyan-600' : 'border-gray-700 text-gray-500'}`}>
+                                {i + 1}<span className={phase === p ? '' : 'hidden sm:inline'}>. {PHASE_LABEL[p]}</span>
+                            </span>
+                        ))}
+                        <button
+                            onClick={startGame}
+                            className="whitespace-nowrap ml-1 px-3 py-1.5 rounded-full text-sm text-gray-400 hover:text-white border border-gray-700 hover:border-gray-500 transition-colors"
+                            title="略過說明，直接開始"
+                        >
+                            略過
+                        </button>
+                    </div>
                 </div>
 
-                <div className="min-h-[200px] text-green-400 text-lg leading-relaxed whitespace-pre-wrap">
-                    {/* Previous lines (dimmed) */}
-                    {storyLines.slice(0, currentLineIndex).map((line, i) => (
-                        <div key={i} className="mb-4 text-green-700">{line}</div>
-                    ))}
+                <div className="px-5 sm:px-8 py-6 sm:py-8 min-h-[340px]">
+                    {/* 1. 劇情對話 */}
+                    {phase === 'story' && (
+                        <div className="space-y-4 cursor-pointer" onClick={handleNext}>
+                            {lines.slice(0, lineIndex + 1).map((line, i) => {
+                                const sp = speakerOf(line.who);
+                                const isCurrent = i === lineIndex;
+                                const text = isCurrent ? Array.from(line.text).slice(0, typed).join('') : line.text;
+                                return (
+                                    <div key={i} className={`flex items-start gap-3 sm:gap-4 transition-opacity ${isCurrent ? 'opacity-100' : 'opacity-55'}`}>
+                                        <div className="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gray-800 border border-gray-700 flex items-center justify-center text-2xl sm:text-3xl" aria-hidden="true">{sp.icon}</div>
+                                        <div className={`flex-1 min-w-0 border-l-4 ${sp.bar} pl-4`}>
+                                            <div className={`font-bold text-base sm:text-lg ${sp.color}`}>{line.who}</div>
+                                            <p className="text-gray-100 text-lg sm:text-xl leading-relaxed">
+                                                {text}
+                                                {isCurrent && isTyping && <span className="inline-block w-2 h-5 ml-1 align-middle bg-cyan-400 animate-pulse" />}
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
 
-                    {/* Current typing line */}
-                    {currentLineIndex < storyLines.length && (
-                        <div className="mb-4">
-                            {displayedText}
-                            <span className="inline-block w-2 h-5 ml-1 bg-green-500 animate-pulse"></span>
+                    {/* 2. 資安小知識 */}
+                    {phase === 'intel' && (
+                        <div className="animate-in fade-in duration-300">
+                            <div className="flex items-center gap-3 mb-5">
+                                <span className="text-4xl" aria-hidden="true">💡</span>
+                                <h3 className="text-2xl sm:text-3xl font-bold text-yellow-300">{level.intel.title}</h3>
+                            </div>
+                            <ul className="grid gap-3 md:grid-cols-3">
+                                {level.intel.points.map((pt, i) => (
+                                    <li key={i} className="rounded-2xl border border-yellow-500/25 bg-yellow-500/5 p-4 sm:p-5">
+                                        <div className="text-yellow-400 font-bold text-lg mb-1">重點 {i + 1}</div>
+                                        <p className="text-gray-100 text-lg leading-relaxed">{pt}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                            <div className="mt-6 rounded-2xl border-2 border-cyan-400/50 bg-cyan-500/10 px-5 py-4 text-center">
+                                <span className="text-cyan-300 font-bold text-lg mr-2">🐟 小鱻口訣</span>
+                                <span className="text-white font-bold text-xl sm:text-2xl">「{level.intel.motto}」</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* 3. 打字前準備 */}
+                    {phase === 'ready' && (
+                        <div className="animate-in fade-in duration-300 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start">
+                            <div>
+                                <h3 className="text-2xl sm:text-3xl font-bold text-emerald-300 mb-4">⌨️ 開始前，先做好準備</h3>
+                                <ul className="space-y-3">
+                                    {READY_CHECKLIST.map((item, i) => (
+                                        <li key={i} className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3">
+                                            <span className="text-2xl leading-none mt-0.5" aria-hidden="true">{item.icon}</span>
+                                            <span className="text-gray-100 text-lg leading-relaxed">{item.text}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="rounded-2xl border-2 border-pink-500/40 bg-pink-500/10 p-5 sm:p-6 text-center">
+                                <div className="text-pink-300 font-bold text-lg">🎯 本關目標</div>
+                                <div className="text-white font-bold text-2xl sm:text-3xl mt-2 leading-snug">{level.objectiveText}</div>
+                                <div className="mt-4 text-gray-300 text-base">
+                                    記住口訣：<span className="text-cyan-300 font-bold">「{level.intel.motto}」</span>
+                                </div>
+                                <div className="mt-5 flex justify-center gap-2" aria-hidden="true">
+                                    {['F', 'J'].map(k => (
+                                        <span key={k} className="w-14 h-14 rounded-xl border-2 border-emerald-400 bg-gray-950 text-emerald-300 text-2xl font-bold flex items-center justify-center shadow-[0_0_12px_rgba(16,185,129,0.4)]">
+                                            {k}<span className="sr-only">鍵</span>
+                                        </span>
+                                    ))}
+                                </div>
+                                <div className="text-gray-400 text-sm mt-2">兩手食指放在 F、J 上</div>
+                            </div>
                         </div>
                     )}
                 </div>
 
-                <div className="mt-8 text-center text-green-600/50 text-sm animate-pulse">
-                    &gt; Click anywhere to continue_
+                {/* 頁尾：下一步 */}
+                <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 py-4 border-t border-cyan-500/20 bg-gray-950/60">
+                    <span className="text-gray-400 text-sm sm:text-base">按 <kbd className="px-2 py-0.5 rounded bg-gray-800 border border-gray-600 text-gray-200">空白鍵</kbd> 或點按鈕繼續</span>
+                    <button
+                        onClick={handleNext}
+                        className={`px-6 sm:px-8 py-3 rounded-full font-bold text-lg sm:text-xl text-white transition-all hover:scale-105 active:scale-95 ${phase === 'ready' ? 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.5)]' : 'bg-cyan-600 hover:bg-cyan-500'}`}
+                    >
+                        {nextLabel}
+                    </button>
                 </div>
             </div>
         </div>
