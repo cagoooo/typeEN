@@ -881,6 +881,25 @@ function App() {
                             </h2>
                         )}
 
+                        {/* 進階模式練習範圍：提醒只有全鍵盤會上英雄榜 */}
+                        {useGameStore.getState().mode === 'ADVANCED' && (useGameStore.getState().practiceSubset || []).length > 0 && (() => {
+                            const sid = useGameStore.getState().practiceSubsetId;
+                            const label = PRACTICE_SUBSETS.find(p => p.id === sid)?.label || '弱點補強';
+                            return (
+                                <div className="mb-6 max-w-xl mx-auto rounded-2xl border border-yellow-400/40 bg-yellow-500/10 px-5 py-4 text-left">
+                                    <p className="text-yellow-200 text-base md:text-lg leading-relaxed">
+                                        這次是「<span className="font-bold">{label}</span>」練習，成績<span className="font-bold">不會</span>登上英雄榜。練熟了，就挑戰 26 個字母的全鍵盤吧！
+                                    </p>
+                                    <button
+                                        onClick={() => startGame('ADVANCED')}
+                                        className="mt-3 px-5 py-2 bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-bold rounded-full transition-all hover:scale-105 active:scale-95"
+                                    >
+                                        🏆 挑戰進階・全鍵盤（上英雄榜）
+                                    </button>
+                                </div>
+                            );
+                        })()}
+
                         {/* 劇情戰役：任務回報（資安重點複習） */}
                         {useGameStore.getState().mode === 'CAMPAIGN' && (() => {
                             const lv = CAMPAIGN_LEVELS.find(l => l.id === useGameStore.getState().currentCampaignLevel);
@@ -975,16 +994,21 @@ function App() {
                                 ) : (
                                     <div className="space-y-3 font-sans text-gray-300 text-sm md:text-base leading-relaxed">
                                         <p className="text-lg"><span className="text-yellow-400 font-bold">🌟 完美通關！</span> 你一個字母都沒有漏掉，找按鍵的速度非常快！</p>
-                                        <p>下一步建議挑戰節奏稍快一點的「<span className="text-teal-300 font-bold">進階模式</span>」，從中排基準鍵開始熱身。</p>
-                                        <button
-                                            onClick={() => {
-                                                const homeSubset = PRACTICE_SUBSETS.find(p => p.id === 'home');
-                                                if (homeSubset) startGame('ADVANCED', { subset: homeSubset.letters, subsetId: 'home' });
-                                            }}
-                                            className="mt-3 inline-flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full text-sm md:text-base transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(20,184,166,0.5)] active:scale-95"
-                                        >
-                                            👉 立即試試進階模式（中排）
-                                        </button>
+                                        <p>下一步挑戰「<span className="text-teal-300 font-bold">進階模式・全鍵盤</span>」：26 個字母全部出現，<span className="text-yellow-300 font-bold">通關就能登上全球英雄榜</span>！</p>
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            <button
+                                                onClick={() => startGame('ADVANCED')}
+                                                className="inline-flex items-center gap-2 px-5 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full text-sm md:text-base transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(20,184,166,0.5)] active:scale-95"
+                                            >
+                                                🏆 挑戰進階・全鍵盤
+                                            </button>
+                                            <button
+                                                onClick={() => { const h = PRACTICE_SUBSETS.find(p => p.id === 'home'); if (h) startGame('ADVANCED', { subset: h.letters, subsetId: 'home' }); }}
+                                                className="inline-flex items-center gap-2 px-4 py-2 border border-teal-500/50 text-teal-200 hover:bg-teal-500/10 font-bold rounded-full text-sm md:text-base transition-colors"
+                                            >
+                                                先練中排熱身
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -993,19 +1017,23 @@ function App() {
                              surface a softer prompt even if there were a few misses. */}
                         {useGameStore.getState().mode === 'BEGINNER'
                             && gameResult.isWin
-                            && Object.keys(gameResult.missedLetters || {}).length > 0
-                            && gameResult.maxCombo >= 20 && (
-                            <div className="mt-4 mb-6 px-5 py-3 bg-teal-500/10 border border-teal-500/40 rounded-xl text-sm font-sans flex items-center justify-between gap-3">
-                                <span className="text-teal-200">手感不錯！要不要挑戰一下「進階模式」？</span>
-                                <button
-                                    onClick={() => {
-                                        const homeSubset = PRACTICE_SUBSETS.find(p => p.id === 'home');
-                                        if (homeSubset) startGame('ADVANCED', { subset: homeSubset.letters, subsetId: 'home' });
-                                    }}
-                                    className="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full text-xs whitespace-nowrap"
-                                >
-                                    試試看
-                                </button>
+                            && Object.keys(gameResult.missedLetters || {}).length > 0 && (
+                            <div className="mt-4 mb-6 px-5 py-3 bg-teal-500/10 border border-teal-500/40 rounded-xl text-sm md:text-base font-sans flex flex-wrap items-center justify-between gap-3">
+                                <span className="text-teal-200 text-left">{gameResult.maxCombo >= 20 ? '手感不錯！' : '通關了！'}下一步挑戰「進階・全鍵盤」，通關就能上英雄榜。</span>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => startGame('ADVANCED')}
+                                        className="px-4 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full whitespace-nowrap"
+                                    >
+                                        🏆 挑戰全鍵盤
+                                    </button>
+                                    <button
+                                        onClick={() => { const h = PRACTICE_SUBSETS.find(p => p.id === 'home'); if (h) startGame('ADVANCED', { subset: h.letters, subsetId: 'home' }); }}
+                                        className="px-3 py-1.5 border border-teal-500/50 text-teal-200 hover:bg-teal-500/10 rounded-full whitespace-nowrap"
+                                    >
+                                        先練中排
+                                    </button>
+                                </div>
                             </div>
                         )}
 
