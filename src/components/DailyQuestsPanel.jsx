@@ -29,10 +29,10 @@ const DailyQuestsPanel = () => {
     return (
         <div className="w-full bg-gray-900/40 backdrop-blur-md border border-gray-800 rounded-3xl p-5 shadow-inner">
             <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-black text-gray-300 uppercase tracking-widest flex items-center gap-2">
+                <h3 className="text-sm lg:text-lg font-black text-gray-300 uppercase tracking-widest flex items-center gap-2">
                     <Zap className="w-4 h-4 text-yellow-400 fill-yellow-400" /> 每日特工任務
                 </h3>
-                <span className="text-[10px] text-gray-500 font-mono">RESET: 00:00</span>
+                <span className="text-[10px] lg:text-sm text-gray-500 font-mono">RESET: 00:00</span>
             </div>
 
             <div className="space-y-3">
@@ -59,15 +59,15 @@ const DailyQuestsPanel = () => {
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className={`text-xs font-bold ${isComplete ? 'text-white' : 'text-gray-300'}`}>
+                                        <span className={`text-xs lg:text-base font-bold ${isComplete ? 'text-white' : 'text-gray-300'}`}>
                                             {task.title}
                                         </span>
                                         <div className="flex items-center gap-1 bg-yellow-500/10 px-1.5 py-0.5 rounded-md border border-yellow-500/20">
                                             <Coins size={10} className="text-yellow-400" />
-                                            <span className="text-[10px] font-black text-yellow-400">+{task.reward}</span>
+                                            <span className="text-[10px] lg:text-sm font-black text-yellow-400">+{task.reward}</span>
                                         </div>
                                     </div>
-                                    <p className="text-[10px] text-gray-500 leading-tight">
+                                    <p className="text-[10px] lg:text-sm text-gray-500 lg:text-gray-400 leading-tight lg:leading-snug lg:mt-0.5">
                                         {task.desc}
                                     </p>
                                 </div>
@@ -82,7 +82,7 @@ const DailyQuestsPanel = () => {
                                             style={{ width: `${progress}%` }}
                                         />
                                     </div>
-                                    <span className="text-[10px] font-mono text-gray-400 min-w-[2.5rem] text-right">
+                                    <span className="text-[10px] lg:text-sm font-mono text-gray-400 min-w-[2.5rem] text-right">
                                         {task.current}/{task.target}{task.type === 'ACCURACY' ? '%' : ''}
                                     </span>
                                 </div>
@@ -94,7 +94,7 @@ const DailyQuestsPanel = () => {
                                     onClick={() => handleClaim(task.id, task.reward)}
                                     className="absolute inset-0 w-full h-full bg-yellow-500/10 hover:bg-yellow-500/20 backdrop-blur-[1px] rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity border border-yellow-500/50 cursor-pointer"
                                 >
-                                    <span className="bg-yellow-500 text-gray-900 text-[10px] font-black px-3 py-1 rounded-full shadow-lg transform group-hover:scale-110 transition-transform">
+                                    <span className="bg-yellow-500 text-gray-900 text-[10px] lg:text-sm font-black px-3 py-1 rounded-full shadow-lg transform group-hover:scale-110 transition-transform">
                                         領取獎勵
                                     </span>
                                 </button>

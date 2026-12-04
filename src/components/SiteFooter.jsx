@@ -7,7 +7,7 @@ const POINTS = [
 
 export default function SiteFooter() {
     return (
-        <footer className="relative z-10 w-full max-w-4xl mt-10 rounded-3xl border border-indigo-500/30 bg-gray-950/80 shadow-[0_0_40px_rgba(99,102,241,0.15)] overflow-hidden">
+        <footer className="relative z-10 w-full max-w-4xl lg:max-w-[min(1440px,94vw)] mt-10 rounded-3xl border border-indigo-500/30 bg-gray-950/80 shadow-[0_0_40px_rgba(99,102,241,0.15)] overflow-hidden">
             {/* 頂飾：霓虹漸層線 */}
             <div className="h-1 w-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500" aria-hidden="true" />
 
@@ -41,8 +41,8 @@ export default function SiteFooter() {
                         >
                             <span className="text-xl leading-none mt-0.5" aria-hidden="true">{p.icon}</span>
                             <span>
-                                <span className="block text-sm font-bold text-gray-100">{p.title}</span>
-                                <span className="block text-xs text-gray-400 mt-1 leading-relaxed">{p.desc}</span>
+                                <span className="block text-sm lg:text-base font-bold text-gray-100">{p.title}</span>
+                                <span className="block text-xs lg:text-sm text-gray-400 mt-1 leading-relaxed">{p.desc}</span>
                             </span>
                         </li>
                     ))}

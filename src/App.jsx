@@ -589,11 +589,13 @@ function App() {
             {/* Start Screen */}
             {gameState === 'START' && (
                 <div className="min-h-screen w-full z-10 flex flex-col items-center justify-start bg-gray-900/90 backdrop-blur-sm py-12 px-4 sm:px-6">
-                    <div className="relative text-center p-6 md:p-10 rounded-3xl border border-indigo-500/30 shadow-[0_0_50px_rgba(99,102,241,0.2)] bg-gray-950/80 z-10 w-full max-w-4xl">
-                        <h1 className="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-6 font-['Press_Start_2P'] drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] leading-tight">
+                    <div className="relative text-center p-6 md:p-10 rounded-3xl border border-indigo-500/30 shadow-[0_0_50px_rgba(99,102,241,0.2)] bg-gray-950/80 z-10 w-full max-w-4xl lg:max-w-[min(1440px,94vw)] lg:p-12 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:items-center">
+                        {/* 桌機左欄：標題、登入、模式按鈕 */}
+                        <div className="min-w-0">
+                        <h1 className="text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 mb-6 lg:mb-8 lg:text-7xl xl:text-8xl 2xl:text-[6.5rem] font-['Press_Start_2P'] drop-shadow-[0_0_15px_rgba(168,85,247,0.5)] leading-tight">
                             NEON<br />TYPER
                         </h1>
-                        <p className="text-xl text-gray-300 mb-6 max-w-md mx-auto">
+                        <p className="text-xl lg:text-2xl lg:leading-relaxed text-gray-300 mb-6 lg:mb-8 max-w-md lg:max-w-xl mx-auto">
                             在霓虹字母落到底部前，使用正確的手指按下對應的英文字母鍵！
                         </p>
 
@@ -683,7 +685,7 @@ function App() {
                             ) : (
                                 <button
                                     onClick={handleLogin}
-                                    className="flex items-center gap-2 px-6 py-3 bg-white hover:bg-gray-100 text-gray-900 font-bold rounded-full shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-all hover:scale-105"
+                                    className="flex items-center gap-2 px-6 py-3 lg:px-8 lg:py-4 lg:text-xl bg-white hover:bg-gray-100 text-gray-900 font-bold rounded-full shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-all hover:scale-105"
                                 >
                                     <svg className="w-5 h-5" viewBox="0 0 24 24">
                                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -706,7 +708,7 @@ function App() {
                                 <select
                                     value={equippedBgm}
                                     onChange={(e) => setEquippedBgm(e.target.value)}
-                                    className="bg-transparent text-pink-300 font-bold outline-none cursor-pointer text-sm md:text-base appearance-none pr-2"
+                                    className="bg-transparent text-pink-300 font-bold outline-none cursor-pointer text-sm md:text-base lg:text-lg appearance-none pr-2"
                                 >
                                     {BGM_CHOICES.map(bgm => (
                                         <option key={bgm.id} value={bgm.id} className="bg-gray-900 text-pink-300">{bgm.name}</option>
@@ -753,88 +755,91 @@ function App() {
                             );
                         })()}
 
-                        <div className="flex flex-wrap gap-4 justify-center items-center max-w-2xl mx-auto">
+                        <div className="flex flex-wrap gap-4 justify-center items-center max-w-2xl mx-auto lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:max-w-none">
                             <button
                                 onClick={() => setGameState('CAMPAIGN_MAP')}
-                                className="px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] active:scale-95 tracking-wider w-full md:w-auto"
+                                className="px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 劇情戰役
                             </button>
                             <button
                                 onClick={() => startGame('BEGINNER')}
-                                className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95 tracking-wider w-full md:w-auto"
+                                className="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 初學者模式
                             </button>
                             <button
                                 onClick={() => setShowAdvancedPicker(true)}
-                                className="px-8 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(20,184,166,0.6)] active:scale-95 tracking-wider w-full md:w-auto"
+                                className="px-8 py-3 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(20,184,166,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 進階模式
                             </button>
                             <button
                                 onClick={() => startGame('NORMAL')}
-                                className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95 tracking-wider w-full md:w-auto"
+                                className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(99,102,241,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 一般模式
                             </button>
                             <button
                                 onClick={() => startGame('ENDLESS')}
-                                className="px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] active:scale-95 tracking-wider w-full md:w-auto"
+                                className="px-8 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 無盡生存
                             </button>
                             <button
                                 onClick={() => startGame('WORD')}
-                                className="px-8 py-3 bg-yellow-600 hover:bg-yellow-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(234,179,8,0.6)] active:scale-95 tracking-wider w-full md:w-auto"
+                                className="px-8 py-3 bg-yellow-600 hover:bg-yellow-500 text-white font-bold rounded-full text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(234,179,8,0.6)] active:scale-95 tracking-wider w-full md:w-auto lg:w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
                                 單字挑戰
                             </button>
                         </div>
+                        </div>
 
-                        <div className="mt-8 flex justify-center gap-4 flex-wrap">
+                        {/* 桌機右欄：排行榜／成就／商城、最佳紀錄、每日任務 */}
+                        <div className="min-w-0">
+                        <div className="mt-8 lg:mt-0 flex justify-center gap-4 flex-wrap lg:grid lg:grid-cols-1 lg:gap-3">
                             <button
                                 onClick={() => setShowLeaderboard(true)}
-                                className="flex items-center gap-2 px-6 py-2 border-2 border-yellow-500/50 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 font-bold rounded-full text-lg transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(250,204,21,0.2)] hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] cursor-pointer"
+                                className="flex items-center gap-2 px-6 py-2 lg:py-3 lg:text-xl lg:justify-center border-2 border-yellow-500/50 bg-yellow-500/10 hover:bg-yellow-500/20 text-yellow-400 font-bold rounded-full text-lg transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(250,204,21,0.2)] hover:shadow-[0_0_25px_rgba(250,204,21,0.5)] cursor-pointer"
                             >
                                 <Trophy className="w-5 h-5" /> 全球英雄榜 (Leaderboard)
                             </button>
                             <button
                                 onClick={() => setShowAchievements(true)}
-                                className="flex items-center gap-2 px-6 py-2 border-2 border-indigo-500/50 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 font-bold rounded-full text-lg transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(99,102,241,0.2)] hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] cursor-pointer"
+                                className="flex items-center gap-2 px-6 py-2 lg:py-3 lg:text-xl lg:justify-center border-2 border-indigo-500/50 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 font-bold rounded-full text-lg transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(99,102,241,0.2)] hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] cursor-pointer"
                             >
                                 <Award className="w-5 h-5" /> 成就大廳 (Achievements)
                             </button>
                             <button
                                 onClick={() => setShowShop(true)}
-                                className="flex items-center gap-2 px-6 py-2 border-2 border-fuchsia-500/50 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-400 font-bold rounded-full text-lg transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(217,70,239,0.2)] hover:shadow-[0_0_25px_rgba(217,70,239,0.5)] cursor-pointer"
+                                className="flex items-center gap-2 px-6 py-2 lg:py-3 lg:text-xl lg:justify-center border-2 border-fuchsia-500/50 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-400 font-bold rounded-full text-lg transition-all duration-300 hover:scale-105 shadow-[0_0_15px_rgba(217,70,239,0.2)] hover:shadow-[0_0_25px_rgba(217,70,239,0.5)] cursor-pointer"
                             >
                                 <ShoppingCart className="w-5 h-5" /> 霓虹商城 (Shop)
                             </button>
                         </div>
-                        <div className="mt-8 pt-6 border-t border-gray-800 text-gray-400 grid grid-cols-2 lg:grid-cols-4 gap-6 text-sm text-center">
-                            <div className="flex flex-col items-center gap-2">
+                        <div className="mt-8 pt-6 border-t border-gray-800 text-gray-400 grid grid-cols-2 gap-6 lg:gap-3 text-sm lg:text-lg text-center">
+                            <div className="flex flex-col items-center gap-2 lg:rounded-2xl lg:border lg:border-gray-800 lg:bg-gray-900/60 lg:py-4">
                                 <span className="text-emerald-400 font-bold">[初學者]</span>
                                 <div className="space-x-3">
                                     <span>🏆 <span className="text-emerald-300 font-bold">{(!bestStats.beginnerTime || bestStats.beginnerTime === 999) ? '--' : `${bestStats.beginnerTime} s`}</span></span>
                                     <span>🔥 <span className="text-orange-400 font-bold">{bestStats.beginnerCombo || 0}</span></span>
                                 </div>
                             </div>
-                            <div className="flex flex-col items-center gap-2">
+                            <div className="flex flex-col items-center gap-2 lg:rounded-2xl lg:border lg:border-gray-800 lg:bg-gray-900/60 lg:py-4">
                                 <span className="text-indigo-400 font-bold">[一般模式]</span>
                                 <div className="space-x-3">
                                     <span>🏆 <span className="text-indigo-300 font-bold">{bestStats.normalTime === 999 ? '--' : `${bestStats.normalTime} s`}</span></span>
                                     <span>🔥 <span className="text-orange-400 font-bold">{bestStats.normalCombo}</span></span>
                                 </div>
                             </div>
-                            <div className="flex flex-col items-center gap-2">
+                            <div className="flex flex-col items-center gap-2 lg:rounded-2xl lg:border lg:border-gray-800 lg:bg-gray-900/60 lg:py-4">
                                 <span className="text-purple-400 font-bold">[無盡生存]</span>
                                 <div className="space-x-3">
                                     <span>🏆 存活 <span className="text-purple-300 font-bold">{bestStats.endlessTime}s</span></span>
                                     <span>🔥 <span className="text-orange-400 font-bold">{bestStats.endlessCombo}</span></span>
                                 </div>
                             </div>
-                            <div className="flex flex-col items-center gap-2">
+                            <div className="flex flex-col items-center gap-2 lg:rounded-2xl lg:border lg:border-gray-800 lg:bg-gray-900/60 lg:py-4">
                                 <span className="text-yellow-400 font-bold">[單字挑戰]</span>
                                 <div className="space-x-3">
                                     <span>🏆 <span className="text-yellow-300 font-bold">{(!bestStats.wordTime || bestStats.wordTime === 999) ? '--' : `${bestStats.wordTime} s`}</span></span>
@@ -844,8 +849,9 @@ function App() {
                         </div>
 
                         {/* Daily Quests Section */}
-                        <div className="mt-8 w-full max-w-lg mx-auto mb-10">
+                        <div className="mt-8 w-full max-w-lg mx-auto mb-10 lg:max-w-none lg:mt-6 lg:mb-0">
                             <DailyQuestsPanel />
+                        </div>
                         </div>
                     </div>
 
