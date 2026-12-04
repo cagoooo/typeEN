@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getUserProfile } from '../utils/userService';
 import { ACHIEVEMENTS, SHOP_ITEMS } from '../utils/constants';
+import { maskName } from '../utils/privacy';
 import { User, Trophy, Award, Star, Loader2, ArrowLeft, Share2 } from 'lucide-react';
 
 const SharedProfile = ({ uid, onBack }) => {
@@ -101,16 +102,13 @@ const SharedProfile = ({ uid, onBack }) => {
                 </div>
 
                 <div className="w-full bg-gray-900/80 backdrop-blur-md border border-indigo-500/30 rounded-3xl p-8 mb-8 flex flex-col md:flex-row items-center md:items-start gap-8 shadow-[0_0_50px_rgba(99,102,241,0.1)]">
-                    {profile.photoURL ? (
-                        <img src={profile.photoURL} alt="Avatar" className="w-32 h-32 rounded-full border-4 border-indigo-500 object-cover shadow-[0_0_20px_rgba(99,102,241,0.5)]" />
-                    ) : (
-                        <div className="w-32 h-32 rounded-full border-4 border-indigo-500 bg-indigo-900 flex items-center justify-center shadow-[0_0_20px_rgba(99,102,241,0.5)]">
+                    {/* 公開成績單去識別化：不放本人照片 */}
+                            <div className="w-32 h-32 rounded-full border-4 border-indigo-500 bg-indigo-900 flex items-center justify-center shadow-[0_0_20px_rgba(99,102,241,0.5)]">
                             <User className="w-16 h-16 text-indigo-300" />
                         </div>
-                    )}
                     <div className="flex-1 text-center md:text-left flex flex-col justify-center">
                         <h1 className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-pink-300 mb-2 font-['Orbitron'] tracking-wider">
-                            {profile.displayName || '傳奇特工'}
+                            {maskName(profile.displayName, '傳奇特工')}
                         </h1>
                         <p className="text-gray-400 text-lg mb-4">霓虹打字員 - 官方成績單</p>
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { getLeaderboard } from '../utils/leaderboardService';
 import { APPEARANCE_ITEMS } from '../utils/constants';
+import { maskName } from '../utils/privacy';
 import { useGameStore } from '../store/gameStore';
 import { Trophy, Clock, Target, Flame, X, Loader, MapPin, Play } from 'lucide-react';
 
@@ -206,7 +207,8 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                                         <div className="col-span-5 sm:col-span-5 flex items-center gap-3 font-bold group-hover:text-indigo-300 transition-colors truncate">
                                             {/* Avatar with Border */}
                                             <div className={`relative flex-shrink-0 w-10 h-10 rounded-full overflow-hidden flex items-center justify-center ${score.appearance?.border && score.appearance.border !== 'none' ? `border-${score.appearance.border}` : 'border border-gray-700 bg-gray-900/50'}`}>
-                                                {score.photoURL ? (
+                                                {/* 去識別化：只有自己看得到自己的照片，其他人顯示遊戲頭像 */}
+                                                {isMe && score.photoURL ? (
                                                     <img src={score.photoURL} alt="" className="w-full h-full object-cover" />
                                                 ) : (
                                                     <span className="text-xl">
@@ -224,7 +226,7 @@ const Leaderboard = ({ onClose, onStartMode }) => {
                                                     </span>
                                                 )}
                                                 <span className={`text-lg md:text-xl truncate group-hover:text-indigo-300 ${isMe ? 'text-indigo-200' : 'text-white'}`}>
-                                                    {score.playerName}
+                                                    {isMe ? score.playerName : maskName(score.playerName)}
                                                     {isMe && <span className="ml-2 text-xs text-indigo-300 font-['Press_Start_2P'] tracking-wider">YOU</span>}
                                                 </span>
                                             </div>

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Share2, X, Download, Trophy, Flame } from 'lucide-react';
 import html2canvas from 'html2canvas';
+import { maskName } from '../utils/privacy';
 
 const ResultShareCard = ({ result, profile, mode, onClose }) => {
     const cardRef = useRef(null);
@@ -67,7 +68,7 @@ const ResultShareCard = ({ result, profile, mode, onClose }) => {
                         </h2>
                         <div className="text-gray-300 font-bold mb-6 flex items-center gap-2">
                             <span>特工：</span>
-                            <span className="text-fuchsia-400">{profile?.displayName || '匿名玩家'}</span>
+                            <span className="text-fuchsia-400">{maskName(profile?.displayName, '匿名玩家')}</span>
                         </div>
 
                         {/* Status Label */}
