@@ -4,6 +4,15 @@ on:
   push:
     branches: ["main", "master"]
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'Choose Pages or an explicit Firestore rules/indexes operation'
+        type: choice
+        required: true
+        default: pages
+        options:
+          - pages
+          - firestore
 
 permissions:
   contents: write
@@ -16,15 +25,11 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pages') }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    # Job-level env so `if: env.FIREBASE_SA != ''` actually sees the value at
-    # if-evaluation time (step-level env is set AFTER if is evaluated → footgun
-    # that silently skipped rules deploy from v1.1.x onwards).
-    env:
-      FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOKA_3CE9A }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,10 +65,18 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-      # Bonus step: deploy Firestore rules + indexes if the service-account secret is set.
-      # Runs AFTER Pages deploy + continue-on-error so a missing / invalid secret
-      # can never block the website from going live.
-      - name: Deploy Firestore Rules (optional) 🚀
+  firestore:
+    # Only an operator choosing firestore in workflow_dispatch can run this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'firestore' }}
+    environment:
+      name: github-pages
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOKA_3CE9A }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Deploy Firestore rules and indexes
         if: ${{ env.FIREBASE_SA != '' }}
         continue-on-error: true
         uses: w9jds/firebase-action@master
