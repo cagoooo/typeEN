@@ -48,7 +48,7 @@ export default function SessionPractice({ letters, onExit }) {
 
     const [first, second] = results;
     const comparison = comparePractice(letters, first, second);
-    const feedback = !comparison ? '這次每個字母的練習次數還不夠，先繼續熟悉鍵盤吧！' :
+    const feedback = !comparison ? '你已經開始練習了！再練幾題，讓每個字母在前後兩段都多出現幾次，就能比較囉。' :
         comparison.second > comparison.first ? '後半段接對的比例提高了，繼續保持！' :
         comparison.second === comparison.first ? '前後兩段接對的比例一樣，穩穩練習！' : '後半段比較有挑戰，慢慢找鍵，再試一次！';
     return <div className="fixed inset-0 z-[160] overflow-y-auto bg-slate-950 p-5 text-center text-white font-sans">

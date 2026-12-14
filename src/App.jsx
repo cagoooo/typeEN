@@ -1,3 +1,4 @@
+import ClassroomWarmup from './components/ClassroomWarmup';
 import SessionPractice from './components/SessionPractice';
 import React, { useState, useEffect, useRef } from 'react';
 import GameArea from './components/GameArea';
@@ -760,6 +761,12 @@ function App() {
 
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 max-w-2xl mx-auto lg:grid-cols-2 xl:grid-cols-3 lg:max-w-none">
                             <button
+                                onClick={() => setGameState('WARMUP')}
+                                className="col-span-2 md:col-span-3 lg:col-span-2 xl:col-span-3 w-full rounded-2xl border border-teal-400 bg-teal-950 px-4 py-3 font-bold text-teal-100 hover:bg-teal-800"
+                            >
+                                五分鐘鍵盤暖身
+                            </button>
+                            <button
                                 onClick={() => setGameState('CAMPAIGN_MAP')}
                                 className="px-3 sm:px-8 py-3.5 sm:py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-bold rounded-2xl text-lg sm:text-xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(6,182,212,0.6)] active:scale-95 tracking-wider w-full lg:py-5 lg:text-2xl lg:rounded-2xl"
                             >
@@ -862,6 +869,8 @@ function App() {
                     <SiteFooter />
                 </div>
             )}
+
+            {gameState === 'WARMUP' && <ClassroomWarmup onExit={() => setGameState('START')} />}
 
             {/* Game Engine */}
             {gameState === 'PLAYING' && (

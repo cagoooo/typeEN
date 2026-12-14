@@ -14,5 +14,5 @@ jobs:
           node-version: 18
           cache: npm
       - run: npm ci
-      - run: node --test tests/sessionPractice.test.js
+      - run: node --test tests/sessionPractice.test.js tests/isolation.test.js
       - run: npm run build
