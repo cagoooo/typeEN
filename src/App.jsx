@@ -1,3 +1,4 @@
+import SessionPractice from './components/SessionPractice';
 import React, { useState, useEffect, useRef } from 'react';
 import GameArea from './components/GameArea';
 import Leaderboard from './components/Leaderboard';
@@ -31,6 +32,7 @@ function App() {
     const resetGame = useGameStore(state => state.resetGame);
 
     const [gameResult, setGameResult] = useState(null);
+    const [practiceLetters, setPracticeLetters] = useState(null);
     const [showLeaderboard, setShowLeaderboard] = useState(false);
     const [showAchievements, setShowAchievements] = useState(false);
     const [showShop, setShowShop] = useState(false);
@@ -301,6 +303,7 @@ function App() {
     }, []);
 
     const startGame = (mode, opts = {}) => {
+        setPracticeLetters(null);
         setMode(mode);
         // ADVANCED can scope to a letter subset (row / finger group); other modes
         // always run on the full alphabet — clear any leftover subset from a prior run.
@@ -867,10 +870,27 @@ function App() {
                 </div>
             )}
 
+            {gameState === 'PRACTICE' && practiceLetters && (
+                <SessionPractice letters={practiceLetters} onExit={() => { setPracticeLetters(null); setGameState('END'); }} />
+            )}
+
             {/* End Screen */}
             {gameState === 'END' && gameResult && (
-                <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-gray-900/90 backdrop-blur-sm">
-                    <div className="relative text-center p-10 rounded-3xl border border-white/20 shadow-[0_0_50px_rgba(255,255,255,0.1)] bg-gray-950/80 z-10">
+                <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-gray-900/90 backdrop-blur-sm">
+                    <div className="relative w-full max-w-2xl text-center p-4 sm:p-10 rounded-3xl border border-white/20 shadow-[0_0_50px_rgba(255,255,255,0.1)] bg-gray-950/80 z-10">
+                        {(() => {
+                            const letters = Object.entries(gameResult.missedLetters || {})
+                                .filter(([letter, count]) => /^[A-Z]$/.test(letter) && count > 0)
+                                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                                .slice(0, 3).map(([letter]) => letter);
+                            return <div className="mb-5 rounded-xl bg-teal-950 p-4 text-left text-white">
+                                <p className="font-bold">本局最常漏接的字母</p>
+                                {letters.length ? <><p className="text-2xl tracking-widest">{letters.join('　')}</p>
+                                    <p className="text-sm">只計算掉落的英文字母，不包含按錯的鍵。</p>
+                                    <button className="mt-2 rounded-full bg-teal-600 px-4 py-2 font-bold" onClick={() => { setPracticeLetters(letters); setGameState('PRACTICE'); }}>用這幾個鍵再練 30 秒</button></> :
+                                    <p>{Object.keys(gameResult.missedLetters || {}).length ? '這局的資料不足以列出英文字母。' : '這局沒有記錄到英文字母漏接。'}</p>}
+                            </div>;
+                        })()}
                         {gameResult.isWin ? (
                             <h2 className="text-4xl md:text-5xl font-bold text-green-400 mb-8 drop-shadow-[0_0_15px_rgba(74,222,128,0.5)] leading-relaxed tracking-wider">
                                 闖關成功！
@@ -986,6 +1006,7 @@ function App() {
                                             <span className="text-red-400 font-bold text-lg inline-block mt-1 tracking-wide">
                                                 {Object.entries(gameResult.missedLetters)
                                                     .sort((a, b) => b[1] - a[1])
+                                                    .slice(0, 3)
                                                     .map(([char, count]) => `${char} (${count}次)`)
                                                     .join(', ')}
                                             </span>
@@ -1037,7 +1058,7 @@ function App() {
                             </div>
                         )}
 
-                        <div className="flex gap-4 justify-center mt-6">
+                        <div className="flex flex-wrap gap-4 justify-center mt-6">
                             {useGameStore.getState().mode === 'CAMPAIGN' ? (
                                 <button
                                     onClick={() => setGameState('CAMPAIGN_MAP')}
