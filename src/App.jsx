@@ -764,7 +764,7 @@ function App() {
                                 onClick={() => setGameState('WARMUP')}
                                 className="col-span-2 md:col-span-3 lg:col-span-2 xl:col-span-3 w-full rounded-2xl border border-teal-400 bg-teal-950 px-4 py-3 font-bold text-teal-100 hover:bg-teal-800"
                             >
-                                五分鐘鍵盤暖身
+                                鍵盤暖身
                             </button>
                             <button
                                 onClick={() => setGameState('CAMPAIGN_MAP')}
